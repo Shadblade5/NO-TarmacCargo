@@ -6,7 +6,7 @@ using System.IO;
 using System.Reflection;
 using UnityEngine;
 
-namespace CargoProbePlugin
+namespace TarmacCargo
 {
     [BepInPlugin("Shadblade5.TarmacCargo", "TarmacCargo", "1.0.0")]
     public class Plugin : BaseUnityPlugin

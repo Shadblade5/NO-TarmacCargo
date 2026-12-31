@@ -11,7 +11,7 @@ Attempts while airborne or outside friendly base radius are ignored with a log l
 
 - Requires .NET SDK and the Nuclear Option game folder (references pulled from
   `NuclearOption_Data/Managed` via `GameDir` in the csproj).
-- `dotnet build -c Release` then copy `bin/Release/net472/CargoUIProbe.dll` into
+- `dotnet build -c Release` then copy `bin/Release/net472/TarmacCargo.dll` into
   `<game>/BepInEx/plugins/`.
 
 ## Gate logic

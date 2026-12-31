@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>TarmacCargo</AssemblyName>
-    <RootNamespace>CargoProbePlugin</RootNamespace>
+    <RootNamespace>TarmacCargo</RootNamespace>
     <OutputType>Library</OutputType>
     <Version>1.0.0</Version>
     <FileVersion>1.0.0.0</FileVersion>
