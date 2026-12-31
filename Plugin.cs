@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TarmacCargo
 {
-    [BepInPlugin("Shadblade5.TarmacCargo", "TarmacCargo", "1.0.0")]
+    [BepInPlugin("Shadblade5.TarmacCargo", "TarmacCargo", "1.0.1")]
     public class Plugin : BaseUnityPlugin
     {
         // Captured silently from the game's own Initialize call.
@@ -18,7 +18,6 @@ namespace TarmacCargo
         private static string boundUnitName = null, boundBaseName = null;
         private static Type cargoManagerUIType = null;
 
-        private bool panelOpen = false;
         private const KeyCode ToggleKey = KeyCode.Insert;
 
         private static readonly string ProbeLogFile = Path.Combine(BepInEx.Paths.BepInExRootPath, "tarmaccargo.log");
@@ -67,7 +66,7 @@ namespace TarmacCargo
                 break;
             }
 
-            Log("Plugin running (v1.0.0) — first release: ground-only, friendly-airfield cargo editor");
+            Log($"Plugin running (v{Info.Metadata.Version}) — ground-only, friendly-airfield cargo editor");
         }
 
         private static void TryAddUnit_Postfix(object __instance, bool __result)
@@ -199,14 +198,16 @@ namespace TarmacCargo
                 if (ui == null) { Log("Could not find or create a CargoManagerUI panel."); return; }
                 boundPanel = ui;
 
-                // --- 2. Resolve UnitCargo + Airbase: captured refs first, rescan if destroyed ---
+                // --- 2. Resolve UnitCargo + Airbase: captured refs first, then faction-safe fallbacks ---
                 var unit = resolvedUnitCargo();
-                var baseObj = resolvedAirbase();
+                var baseObj = resolvedAirbase(nearBase);
                 if (unit == null) { Log("No live UnitCargo found in scene — land/spawn a cargo aircraft first."); return; }
 
-                // --- 3. Bind + open/close toggle ---
-                panelOpen = !panelOpen;
-                if (panelOpen)
+                // --- 3. Bind + open/close toggle.
+                // Open/closed state is derived from the panel itself, never tracked manually: if the game
+                // closes it externally (its own close button, scene unload) our flag can't desync.
+                bool isOpen = ui.gameObject.activeInHierarchy;
+                if (!isOpen)
                 {
                     var init = ui.GetType().GetMethod("Initialize", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
                     if (init != null && baseObj != null) init.Invoke(ui, new object[] { unit, baseObj });
@@ -225,14 +226,31 @@ namespace TarmacCargo
                     Log("Panel CLOSED");
                 }
             }
-            catch (Exception e) { panelOpen = false; Log("Toggle failed: " + e.GetBaseException()); }
+            catch (Exception e) { Log("Toggle failed: " + e.GetBaseException()); }
         }
 
-        // Resolve a usable UnitCargo: captured ref if alive, else scan the scene.
+        // Resolve a usable UnitCargo: captured ref if alive, else the one on the controlled aircraft,
+        // and only as a last resort any live UnitCargo. A blind first-match scan could bind an AI
+        // cargo plane parked nearby — that must not lose to the player's own aircraft.
         private static Component resolvedUnitCargo()
         {
             var unit = capturedUnit as Component;
             if (unit != null) return unit;
+            try
+            {
+                var ac = SceneSingleton<CombatHUD>.i?.aircraft;
+                if (ac != null)
+                {
+                    foreach (var mb in ac.GetComponentsInChildren<MonoBehaviour>(true))
+                    {
+                        if (mb == null || mb.GetType().Name != "UnitCargo") continue;
+                        capturedUnit = mb;
+                        Log("Using UnitCargo on controlled aircraft: " + GetHierarchyPath(mb.transform));
+                        return mb;
+                    }
+                }
+            }
+            catch { /* fall through to scene scan */ }
             foreach (var mb in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
             {
                 if (mb == null || mb.GetType().Name != "UnitCargo") continue;
@@ -244,18 +262,16 @@ namespace TarmacCargo
             return null;
         }
 
-        private static Component resolvedAirbase()
+        // Resolve the airbase: captured ref if alive, else the gate-verified friendly base.
+        // Never a blind scene scan — first-match could be an ENEMY airbase, which violates the
+        // same-faction requirement. nearBase comes from FactionHQ.AnyNearAirbase (already faction-checked).
+        private static Component resolvedAirbase(Airbase nearBase)
         {
             var ab = capturedBase as Component;
             if (ab != null) return ab;
-            foreach (var mb in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
-            {
-                if (mb == null || mb.GetType().Name != "Airbase") continue;
-                if (!mb.gameObject.scene.IsValid() || !mb.gameObject.activeInHierarchy) continue;
-                capturedBase = mb;
-                return mb;
-            }
-            return null;
+            ab = nearBase as Component;
+            if (ab != null) capturedBase = ab;
+            return ab;
         }
 
         // v2.1: clone the game's real cargo-editor prefab so every [SerializeField]

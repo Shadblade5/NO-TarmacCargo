@@ -23,12 +23,12 @@
   "artifacts": [
     {
       "fileName": "TarmacCargo.dll",
-      "version": "1.0.0.0",
+      "version": "1.0.1.0",
       "category": "release",
       "type": "plugin",
       "gameVersion": "0.35.4",
-      "downloadUrl": "https://github.com/Shadblade5/NO-TarmacCargo/releases/download/v1.0.0/TarmacCargo.dll",
-      "hash": "sha256:05d54a758e44d094943dbaf2df366e4aaeaae4b3812679dc670932b61d3e008f",
+      "downloadUrl": "https://github.com/Shadblade5/NO-TarmacCargo/releases/download/v1.0.1/TarmacCargo.dll",
+      "hash": "sha256:f885f1629cc711d16a0405aaef0068e311ce2c717dd61f8fd21d07b676e90dc0",
       "dependencies": []
     }
   ]

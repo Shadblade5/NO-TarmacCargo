@@ -8,6 +8,16 @@ Attempts while airborne or outside friendly base radius are ignored with a log l
 
 Compatible with the Cargo Manager Plus Mod (Last checked v1.2.1 w/ Tarmac v1.0.0)
 
+## Changelog
+
+### 1.0.1
+- Base resolution can no longer bind an enemy airbase: if the captured airbase reference dies, the friendly airbase verified by the gate is reused instead of a blind scene scan
+- Cargo target resolution prefers the `UnitCargo` on your controlled aircraft before falling back to a scene scan (no more editing a nearby AI cargo plane)
+- Panel open/closed state is derived from the panel itself — no more double-press after the panel is closed externally
+
+### 1.0.0
+- Initial release: ground-only, friendly-airfield cargo editor on Insert; ammo/HUD counter refresh fix
+
 ## Build
 
 - Requires .NET SDK and the Nuclear Option game folder (references pulled from
