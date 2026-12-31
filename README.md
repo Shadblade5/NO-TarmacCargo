@@ -20,7 +20,7 @@ Attempts while airborne or outside friendly base radius are ignored with a log l
 2. `GameManager.GetLocalPlayer<Player>().HQ.AnyNearAirbase(pos, out base)` — position
    must be inside one of the player faction's airfield radii
 
-Log output goes to `BepInEx/plugins/cargoprobe.log`.
+Log output goes to `BepInEx/plugins/tarmaccargo.log`.
 
 ## License
 
