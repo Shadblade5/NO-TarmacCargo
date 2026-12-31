@@ -1,0 +1,35 @@
+{
+  "id": "TarmacCargo",
+  "displayName": "TarmacCargo",
+  "description": "Opens the cargo editor with Insert while landed and inside a friendly airfield radius. Airborne or out-of-range attempts are ignored.",
+  "tags": [
+    "QoL",
+    "UI"
+  ],
+  "urls": [
+    {
+      "name": "info",
+      "url": "https://github.com/Shadblade5/NO-TarmacCargo"
+    }
+  ],
+  "authors": [
+    "Shadblade5"
+  ],
+  "isClientOrServer": "Client",
+  "githubOwner": "Shadblade5",
+  "githubRepoName": "NO-TarmacCargo",
+  "autoUpdateArtifacts": "True",
+  "isAiAssisted": "True",
+  "artifacts": [
+    {
+      "fileName": "TarmacCargo.dll",
+      "version": "1.0.0.0",
+      "category": "release",
+      "type": "plugin",
+      "gameVersion": "0.35.4",
+      "downloadUrl": "https://github.com/Shadblade5/NO-TarmacCargo/releases/download/v1.0.0/TarmacCargo.dll",
+      "hash": "sha256:e7f43c72a201991ab4282fc67e1b997906cdb36b9ea67fba3d34d8e1e250239a",
+      "dependencies": []
+    }
+  ]
+}

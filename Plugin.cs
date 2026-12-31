@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace CargoProbePlugin
 {
-    [BepInPlugin("com.shadblade.cargoprobe", "Cargo UI Probe", "2.2.0")]
+    [BepInPlugin("Shadblade5.TarmacCargo", "TarmacCargo", "1.0.0")]
     public class Plugin : BaseUnityPlugin
     {
         // Captured silently from the game's own Initialize call.
@@ -21,17 +21,17 @@ namespace CargoProbePlugin
         private bool panelOpen = false;
         private const KeyCode ToggleKey = KeyCode.Insert;
 
-        private static readonly string ProbeLogFile = Path.Combine(BepInEx.Paths.BepInExRootPath, "cargoprobe.log");
+        private static readonly string ProbeLogFile = Path.Combine(BepInEx.Paths.BepInExRootPath, "tarmaccargo.log");
 
         internal static void Log(string msg)
         {
-            Debug.Log("[CARGO-PROBE] " + msg);
+            Debug.Log("[TarmacCargo] " + msg);
             try { File.AppendAllText(ProbeLogFile, DateTime.Now.ToString("HH:mm:ss") + " " + msg + "\n"); } catch { }
         }
 
         private void Awake()
         {
-            var harmony = new Harmony("com.shadblade.cargoprobe");
+            var harmony = new Harmony("shadblade5.tarmaccargo");
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
             {
                 Type t = null;
@@ -47,7 +47,7 @@ namespace CargoProbePlugin
                 harmony.Patch(mi, postfix: new HarmonyMethod(typeof(Plugin), nameof(OnInitialized)));
                 Log("Patched " + t.Assembly.GetName().Name + "!CargoManagerUI.Initialize");
             }
-            Log("Plugin running (v2.2.0) — v2.1 editor + ground/friendly-airfield gate via real game APIs");
+            Log("Plugin running (v1.0.0) — first release: ground-only, friendly-airfield cargo editor");
         }
 
         // Parameter names MUST match the game: Initialize(UnitCargo unitCargo, Airbase airbase).

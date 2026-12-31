@@ -14,7 +14,7 @@ Attempts while airborne or outside friendly base radius are ignored with a log l
 - `dotnet build -c Release` then copy `bin/Release/net472/CargoUIProbe.dll` into
   `<game>/BepInEx/plugins/`.
 
-## Gate logic (v2.2)
+## Gate logic
 
 1. `Aircraft.IsLanded()` — game's own check (radar alt < 5 m and speed < 2.5 m/s)
 2. `GameManager.GetLocalPlayer<Player>().HQ.AnyNearAirbase(pos, out base)` — position
