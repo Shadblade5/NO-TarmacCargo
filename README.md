@@ -1,11 +1,12 @@
 # NO-TarmacCargo
 
-Nuclear Option mod (BepInEx 5): a cargo editor for cargo-capable aircraft that is
-**ground-only** and only available **inside the radius of a friendly airfield**.
+Nuclear Option mod (BepInEx 5): A mod that allows aircraft to modify their cargo loadouts outside of the spawn menu while landed at friendly airfields.
 
 Press **Insert** while landed at/near your faction's airbase to open the cargo
-editor panel (cloned from the game's own prefab, so all UI fields are wired).
+editor panel.
 Attempts while airborne or outside friendly base radius are ignored with a log line.
+
+Compatible with the Cargo Manager Plus Mod (Last checked v1.2.1 w/ Tarmac v1.0.0)
 
 ## Build
 
