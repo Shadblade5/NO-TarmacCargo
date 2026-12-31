@@ -47,7 +47,67 @@ namespace CargoProbePlugin
                 harmony.Patch(mi, postfix: new HarmonyMethod(typeof(Plugin), nameof(OnInitialized)));
                 Log("Patched " + t.Assembly.GetName().Name + "!CargoManagerUI.Initialize");
             }
+            // --- Vanilla fix: UnitCargo.TryAddUnit/Clear never refresh the ammo counter ---
+            // TryAddUnit updates mass/weight but not `ammo`/shownDefinition; only SpawnFromLoadout,
+            // DeployNext and RemoveUnitsWithoutDeploy call UpdateAmmo + AccountAmmo. Loading onto a
+            // live aircraft (what the tarmac editor does) therefore leaves the HUD showing a stale
+            // count/icon. Refresh after every add/clear, exactly like the game's own drop path.
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type t = null;
+                try { foreach (var cand in asm.GetTypes()) if (cand.Name == "UnitCargo" && typeof(MonoBehaviour).IsAssignableFrom(cand)) { t = cand; break; } }
+                catch { continue; }
+                if (t == null) continue;
+
+                var addMi = AccessTools.Method(t, "TryAddUnit");
+                if (addMi != null) harmony.Patch(addMi, postfix: new HarmonyMethod(typeof(Plugin), nameof(TryAddUnit_Postfix)));
+                var clearMi = AccessTools.Method(t, "Clear");
+                if (clearMi != null) harmony.Patch(clearMi, postfix: new HarmonyMethod(typeof(Plugin), nameof(Clear_Postfix)));
+                Log("Patched " + asm.GetName().Name + "!UnitCargo.TryAddUnit/Clear — ammo refresh fix");
+                break;
+            }
+
             Log("Plugin running (v1.0.0) — first release: ground-only, friendly-airfield cargo editor");
+        }
+
+        private static void TryAddUnit_Postfix(object __instance, bool __result)
+        {
+            if (__result) RefreshCargoAmmo(__instance);
+        }
+
+        private static void Clear_Postfix(object __instance)
+        {
+            RefreshCargoAmmo(__instance);
+        }
+
+        // Mirrors what UnitCargo.DeployNext does after every drop:
+        //   UpdateAmmo() -> ammo = carriedUnits.Count, shownDefinition = rear-most unit
+        //   weaponStation.AccountAmmo() -> station totals from weapon.ammo fields
+        //   weaponStation.Updated() -> notify HUD/weapon manager that the station changed
+        private static void RefreshCargoAmmo(object unitCargo)
+        {
+            try
+            {
+                var t = unitCargo.GetType();
+                var updateAmmo = AccessTools.Method(t, "UpdateAmmo");   // private, no args
+                if (updateAmmo == null) return;
+                updateAmmo.Invoke(unitCargo, null);
+
+                // weaponStation is a protected field on the Weapon base class.
+                object station = null;
+                for (Type ct = t; ct != null; ct = ct.BaseType)
+                {
+                    var f = ct.GetField("weaponStation", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                    if (f != null) { station = f.GetValue(unitCargo); break; }
+                }
+                if (station == null) return;
+
+                var account = AccessTools.Method(station.GetType(), "AccountAmmo");
+                account?.Invoke(station, null);
+                var updated = AccessTools.Method(station.GetType(), "Updated");
+                updated?.Invoke(station, null);
+            }
+            catch (Exception e) { Log("RefreshCargoAmmo: " + e.GetBaseException().Message); }
         }
 
         // Parameter names MUST match the game: Initialize(UnitCargo unitCargo, Airbase airbase).
