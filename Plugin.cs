@@ -79,7 +79,7 @@ namespace CargoProbePlugin
             return false;
         }
 
-        // v2.2 gate: cargo editor is GROUND-ONLY and only within a friendly airfield's radius.
+        // Gate: cargo editor is GROUND-ONLY and only within a friendly airfield's radius.
         // Uses the game's own APIs (verified against the decompiled Assembly-CSharp):
         //   CombatHUD.i.aircraft          — aircraft you are currently controlling
         //   Aircraft.IsLanded()           — radarAlt < 5m AND speed < 2.5 m/s (the game's own test)
@@ -116,7 +116,7 @@ namespace CargoProbePlugin
         {
             if (!Input.GetKeyDown(ToggleKey)) return;
 
-            // --- v2.2 GATE: ground-only AND inside a friendly airfield radius ---
+            // --- GATE: ground-only AND inside a friendly airfield radius ---
             if (!CargoGateOpen(out var gateReason, out var nearBase))
             {
                 Log("Insert ignored: " + gateReason + ".");
